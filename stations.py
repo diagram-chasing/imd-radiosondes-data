@@ -34,6 +34,14 @@ INDIA_BOUNDS = (5.0, 38.0, 68.0, 98.0)
 
 OUTSIDE_INDIA = {"MAITRI"}
 
+# What the archive writes in the elevation field when it has no elevation.
+NO_ELEVATION = -999.9
+
+# Names the archive cannot resolve to one station. It lists both Udaipur, which reported
+# from 1973 to 1975, and Udaipur Dabok, which reports today, and the portal's single
+# Udaipur row does not say which it means.
+AMBIGUOUS_NAMES = {"UDAIPUR"}
+
 # The archive files Kavali under country code UV and at longitude 0.008. Both are wrong.
 # This module admits the record by identifier to keep the station's WMO number, and the
 # plausibility test below rejects its coordinate.
@@ -118,6 +126,8 @@ def read_igra_list(path=IGRA_LIST):
                 entry[field] = float(entry[field])
             except ValueError:
                 entry[field] = None
+        if entry["elevation_m"] == NO_ELEVATION:
+            entry["elevation_m"] = None
         entries.append(entry)
     return entries
 
@@ -160,6 +170,8 @@ def _match(name, entries):
     Returns:
         The matching entry, or None.
     """
+    if name in AMBIGUOUS_NAMES:
+        return None
     target = STATION_ALIASES.get(name, name)
     exact = [e for e in entries if e["igra_name"] == target]
     if exact:
@@ -170,18 +182,24 @@ def _match(name, entries):
     return None
 
 
-def build_registry(roster, entries):
+def build_registry(roster, entries, reported=()):
     """Builds the station registry from the network roster and the archive.
+
+    The roster lists the network as it stands today. A station that has left it, such as
+    Siliguri, still has years of reports under its name, so the registry also takes
+    every name that has a report.
 
     Args:
         roster: Station names returned by `parse.parse_network_roster`.
         entries: The archive entries returned by `read_igra_list`.
+        reported: Station names that have a report in the dataset.
 
     Returns:
-        A polars DataFrame with one row per station in the roster.
+        A polars DataFrame with one row per station in the roster or with a report.
     """
     rows = []
-    for name in roster:
+    on_roster = set(roster)
+    for name in sorted(on_roster | set(reported)):
         entry = _match(name, entries) or {}
         latitude, longitude = entry.get("latitude"), entry.get("longitude")
         usable = _plausible(name, latitude, longitude)
@@ -193,7 +211,7 @@ def build_registry(roster, entries):
             "latitude": latitude if usable else None,
             "longitude": longitude if usable else None,
             "elevation_m": entry.get("elevation_m") if usable else None,
-            "in_network_roster": True,
+            "in_network_roster": name in on_roster,
         })
     return pl.DataFrame(rows, schema={
         "station_name": pl.String,
