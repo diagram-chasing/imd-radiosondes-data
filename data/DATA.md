@@ -204,6 +204,8 @@ The portal computes these figures from records it does not otherwise publish. A 
 | `caustic_soda_consumed` | Consumption of Chemical -Caustic Soda |
 | `ferro_silicon_consumed` | Consumption of Chemical -Ferrosilicon |
 
+The two average burst height reports print the number of bursts beside each average. That number is the count the matching balloon burst report gives for the same station and month, so `value` holds the average alone. A month with bursts but an average of zero has no row.
+
 The portal does not state a unit for the chemical figures.
 
 ## stations
