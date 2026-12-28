@@ -2,15 +2,17 @@ name: Update dataset
 
 on:
   schedule:
-    # 04:00 UTC is 09:30 IST, by which the 00 UTC report has filled in.
-    - cron: "0 4 * * *"
-    # 16:00 UTC is 21:30 IST, the same four hours after the 12 UTC slot. The portal shows
-    # coded messages and ground equipment for its latest slot only, so those for 12 UTC
-    # are captured on this run or not at all.
-    - cron: "0 16 * * *"
+    # GitHub started this repository's scheduled runs about 8 hours 45 minutes late
+    # throughout November 2026. The portal shows coded messages and ground equipment
+    # for its latest slot only, so each time below falls about four hours or more after
+    # a slot whether the run starts on time or that late: 07:15 UTC follows the 00 UTC
+    # slot and 16:00 UTC follows the 12 UTC slot, and 19:15 UTC follows the 12 UTC slot
+    # and 04:00 UTC follows the 00 UTC slot.
+    - cron: "15 7 * * *"
+    - cron: "15 19 * * *"
     # Sundays: re-read five weeks. The portal can gain reports for a slot weeks after
     # it, as it did when it came back from its 2026 outage.
-    - cron: "0 8 * * 0"
+    - cron: "40 9 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -30,7 +32,7 @@ jobs:
         run: uv sync
 
       - name: Update the dataset
-        run: uv run python run.py update ${{ github.event.schedule == '0 8 * * 0' && '--days 35' || '' }}
+        run: uv run python run.py update ${{ github.event.schedule == '40 9 * * 0' && '--days 35' || '' }}
 
       - name: Commit the revised data files
         run: |
