@@ -42,6 +42,24 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
+     76.7667,
+     30.3833
+    ]
+   },
+   "properties": {
+    "station_name": "AMBALA",
+    "wmo_id": 42103,
+    "igra_id": "INM00042103",
+    "igra_name": "AMBALA",
+    "elevation_m": 273.0,
+    "in_network_roster": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
      72.7333,
      11.1167
     ]
@@ -888,6 +906,24 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
+     88.3667,
+     26.6667
+    ]
+   },
+   "properties": {
+    "station_name": "SILIGURI",
+    "wmo_id": 42397,
+    "igra_id": "INM00042397",
+    "igra_name": "SILIGURI (42397-0)",
+    "elevation_m": null,
+    "in_network_roster": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
      73.8833,
      29.9167
     ]
@@ -969,7 +1005,7 @@
     "wmo_id": 43150,
     "igra_id": "INM00043150",
     "igra_name": "VISHAKHAPATNAM/WALTAIR",
-    "elevation_m": -999.9,
+    "elevation_m": null,
     "in_network_roster": true
    }
   }
