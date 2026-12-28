@@ -506,7 +506,11 @@ def run_statistics(first_year, last_year, limit):
             print(f"[{index}/{len(wanted)}] {key}: SKIPPED (the report is headed "
                   f"{printed[0]!r} for slot {printed[1]})", flush=True)
             continue
-        records = parse.parse_monthly_statistics(markup, year)
+        try:
+            records = parse.parse_monthly_statistics(markup, year)
+        except ValueError as error:
+            print(f"[{index}/{len(wanted)}] {key}: SKIPPED ({error})", flush=True)
+            continue
         for record in records:
             record["observation_hour_utc"] = hour
             record["statistic"] = name

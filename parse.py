@@ -109,6 +109,8 @@ _SCRIPT = re.compile(r"<(script|style)[^>]*>.*?</\1>", re.S | re.I)
 _TAG = re.compile(r"<[^>]+>")
 _SPACE = re.compile(r"\s+")
 _OPEN_ROW = re.compile(r"<tr[^>]*>", re.I)
+# A cell of the average burst height reports: the number of bursts, then the average.
+_COUNT_AND_AVERAGE = re.compile(r"\d+\s*/\s*(\d+(?:\.\d+)?)")
 _REPORT_DATE = re.compile(r"\d{2}/\d{2}/\d{4}")
 _STATION_CODE = re.compile(
     r"Daily100hPaAnalysisValues\.php\?station=([^&'\"]+)[^>]*>([^<]+)</a>", re.I)
@@ -514,6 +516,31 @@ def parse_statistics_heading(markup):
     return _HEADING_SLOT.sub(" ", heading.group(1)).strip(), int(slot.group(1))
 
 
+def _statistic_value(text):
+    """Reads one cell of a monthly statistics report.
+
+    Most reports print one number in a cell. The two reports of average burst height
+    print the number of bursts, a slash and then the average, as in `27/17136.6`. That
+    count is the figure the balloon-burst reports print for the same station and month,
+    so this function keeps the average and drops the count.
+
+    Args:
+        text: The cell's text.
+
+    Returns:
+        The figure as a float, or None if the cell is blank or its figure is zero.
+
+    Raises:
+        ValueError: The cell holds something other than a number or a count and an
+            average.
+    """
+    if not text:
+        return None
+    paired = _COUNT_AND_AVERAGE.fullmatch(text)
+    value = float(paired.group(1) if paired else text)
+    return None if value == 0.0 else value
+
+
 def parse_monthly_statistics(markup, year):
     """Reads one monthly statistics report.
 
@@ -532,6 +559,11 @@ def parse_monthly_statistics(markup, year):
         A list of dictionaries, one per station listing and month with a figure. The
         list is empty if the report's column headings are not the twelve months of
         `year`.
+
+    Raises:
+        ValueError: A cell holds text this function cannot read as a figure. Leaving
+            such a cell out would pass off a report in an unfamiliar layout as a
+            report with nothing to count.
     """
     body = _SCRIPT.sub("", markup)
     rows = [[_SPACE.sub(" ", html.unescape(_TAG.sub(" ", cell))).strip()
@@ -547,7 +579,10 @@ def parse_monthly_statistics(markup, year):
         name = row[0].upper()
         listings[name] = listings.get(name, 0) + 1
         for month, cell in enumerate(row[1:13], 1):
-            value = _number(cell)
+            try:
+                value = _statistic_value(cell)
+            except ValueError:
+                raise ValueError(f"{name}, month {month}: cannot read {cell!r}") from None
             if value is not None:
                 records.append({
                     "month": datetime(year, month, 1).date(),
