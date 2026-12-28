@@ -4,6 +4,13 @@ on:
   schedule:
     # 04:00 UTC is 09:30 IST, by which the 00 UTC report has filled in.
     - cron: "0 4 * * *"
+    # 16:00 UTC is 21:30 IST, the same four hours after the 12 UTC slot. The portal shows
+    # coded messages and ground equipment for its latest slot only, so those for 12 UTC
+    # are captured on this run or not at all.
+    - cron: "0 16 * * *"
+    # Sundays: re-read five weeks. The portal can gain reports for a slot weeks after
+    # it, as it did when it came back from its 2026 outage.
+    - cron: "0 8 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -23,7 +30,7 @@ jobs:
         run: uv sync
 
       - name: Update the dataset
-        run: uv run python run.py update
+        run: uv run python run.py update ${{ github.event.schedule == '0 8 * * 0' && '--days 35' || '' }}
 
       - name: Commit the revised data files
         run: |
@@ -31,5 +38,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet && exit 0
+          sed -i -E "s/^Last updated: .*/Last updated: $(date -u +%Y-%m-%d)./" README.md
+          git add README.md
           git commit -m "Update the flight record through $(date -u +%Y-%m-%d)"
           git push
