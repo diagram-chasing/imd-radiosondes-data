@@ -60,7 +60,7 @@ function split(d) {
 # IMD radiosondes
 
 <div class="lede">
-  Every balloon launch window at an India Meteorological Department upper air station since 2009,
+  Every balloon launch window at an India Meteorological Department upper air station since 2008,
   as reported by the department's monitoring portal.
 </div>
 
