@@ -32,7 +32,7 @@ Last updated: 2026-12-28.
 | [`data/consumables.csv`](data/consumables.csv), [`data/consumables.parquet`](data/consumables.parquet) | One row per station, date and stock report: radiosondes, balloons, and other supplies in stock |
 | [`data/pilot_ascents.csv`](data/pilot_ascents.csv), [`data/pilot_ascents.parquet`](data/pilot_ascents.parquet) | One row per pilot balloon station and observation slot |
 | [`data/coded_messages.csv`](data/coded_messages.csv), [`data/coded_messages.parquet`](data/coded_messages.parquet) | One row per station, observation slot and part of the TEMP or PILOT message |
-| [`data/monthly_statistics.csv`](data/monthly_statistics.csv), [`data/monthly_statistics.parquet`](data/monthly_statistics.parquet) | One row per statistic, month, slot and station: causes of termination, radiosondes used and rejected, chemicals consumed |
+| [`data/monthly_statistics.csv`](data/monthly_statistics.csv), [`data/monthly_statistics.parquet`](data/monthly_statistics.parquet) | One row per statistic, month, slot and station: causes of termination, average burst heights, radiosondes used and rejected, chemicals consumed |
 | [`data/stations.csv`](data/stations.csv) | One row per station: coordinates and WMO number |
 | [`data/stations.geojson`](data/stations.geojson) | Stations with coordinates, as GeoJSON points |
 
