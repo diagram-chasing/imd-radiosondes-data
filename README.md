@@ -14,7 +14,7 @@ The data is scraped from the IMD Upper Air Instruments Division monitoring porta
 
 Browse the dataset at [diagram-chasing.github.io/imd-radiosondes-data](https://diagram-chasing.github.io/imd-radiosondes-data/).
 
-Last updated: 2026-12-31.
+Last updated: 2027-01-01.
 
 ## Before you use it
 
